@@ -55,7 +55,7 @@ export const ALGORITHMS = [
       'Repeatedly steps through the list, compares adjacent elements, and swaps them when they are in the wrong order.',
     defaultPrompt:
       'Sort the input array in ascending order using Bubble Sort with early termination optimization when a pass makes no swaps.',
-    pseudocode: `procedure bubbleSort(A : list of sortable items)
+    pseudocode: `procedure bubbleSort(A)
     n := length(A)
     for i := 0 to n - 1 do
         swapped := false
@@ -63,8 +63,13 @@ export const ALGORITHMS = [
             if A[j] > A[j + 1] then
                 swap(A[j], A[j + 1])
                 swapped := true
+            end
+        end
         if not swapped then
-            break`,
+            break
+        end
+    end
+end`,
     code: {
       python: `def bubble_sort(arr: list[int]) -> list[int]:
     a = arr.copy()
@@ -138,7 +143,9 @@ export const ALGORITHMS = [
     if low < high then
         p := partition(A, low, high)
         quickSort(A, low, p - 1)
-        quickSort(A, p + 1, high)`,
+        quickSort(A, p + 1, high)
+    end
+end`,
     code: {
       python: `def quick_sort(arr: list[int]) -> list[int]:
     a = arr.copy()
@@ -231,7 +238,10 @@ void quickSort(std::vector<int>& a, int lo, int hi) {
         while j >= 0 and A[j] > key do
             A[j + 1] := A[j]
             j := j - 1
-        A[j + 1] := key`,
+        end
+        A[j + 1] := key
+    end
+end`,
     code: {
       python: `def insertion_sort(arr: list[int]) -> list[int]:
     a = arr.copy()
@@ -289,14 +299,21 @@ void quickSort(std::vector<int>& a, int lo, int hi) {
       'Efficiently finds a target value within a sorted array by repeatedly halving the active search interval.',
     defaultPrompt:
       'Sort the input dataset first, then execute Binary Search to locate the target value while visualizing low, mid, and high pointers.',
-    pseudocode: `procedure binarySearch(A, target)
-    lo := 0, hi := length(A) - 1
+    pseudocode: `function binarySearch(A, target)
+    lo := 0
+    hi := length(A) - 1
     while lo <= hi do
         mid := floor((lo + hi) / 2)
-        if A[mid] == target then return mid
-        else if A[mid] < target then lo := mid + 1
-        else hi := mid - 1
-    return -1`,
+        if A[mid] == target then
+            return mid
+        elif A[mid] < target then
+            lo := mid + 1
+        else
+            hi := mid - 1
+        end
+    end
+    return -1
+end`,
     code: {
       python: `def binary_search(arr: list[int], target: int) -> int:
     lo, hi = 0, len(arr) - 1

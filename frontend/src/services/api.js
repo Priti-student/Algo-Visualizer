@@ -25,4 +25,17 @@ export const systemApi = {
   getInfo: () => apiFetch('/info'),
 };
 
+export const algorithmApi = {
+  parse: (code) =>
+    apiFetch('/algorithms/parse', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    }),
+  validate: (code) =>
+    apiFetch('/algorithms/validate', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    }),
+};
+
 export { API_BASE_URL };
