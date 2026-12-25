@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { AuthModal } from './components/auth';
 import { DashboardOverview } from './components/dashboard';
 import { AppShell } from './components/layout';
 import { DataStructureLab } from './components/structures';
 import { ClayBadge, ClayButton, ClayCard } from './components/ui';
 import { AlgorithmWorkspace } from './components/workspace';
 import { useHealth } from './hooks/useHealth';
+import { authApi, getAuthToken, setAuthToken } from './services/api';
 
 const HEADER_META = {
   dashboard: {
@@ -42,7 +44,27 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedAlgorithmId, setSelectedAlgorithmId] = useState('quick-sort');
   const [activeProject, setActiveProject] = useState(null);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
   const { health, status, refresh } = useHealth(30000);
+
+  useEffect(() => {
+    if (!getAuthToken()) return;
+    authApi
+      .me()
+      .then((user) => setCurrentUser(user))
+      .catch(() => setAuthToken(''));
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      await authApi.logout();
+    } catch {
+      // ignore offline logout
+    }
+    setAuthToken('');
+    setCurrentUser(null);
+  };
 
   const handleSelectSection = (sectionId) => {
     setActiveSection(sectionId);
@@ -80,6 +102,9 @@ export default function App() {
       apiStatus={status}
       onRefresh={refresh}
       onNewWorkspace={() => handleLaunchAlgorithm('quick-sort')}
+      onOpenAuth={() => setAuthModalOpen(true)}
+      onLogout={handleLogout}
+      currentUser={currentUser}
       searchQuery={searchQuery}
       onSearchChange={setSearchQuery}
       title={meta.title}
@@ -124,6 +149,11 @@ export default function App() {
           projectsOnly={activeSection === 'projects'}
         />
       )}
+      <AuthModal
+        open={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        onAuthSuccess={(user) => setCurrentUser(user)}
+      />
     </AppShell>
   );
 }

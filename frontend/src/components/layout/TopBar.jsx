@@ -1,4 +1,4 @@
-import { Menu, Plus, RefreshCw, Search } from 'lucide-react';
+import { LogIn, LogOut, Menu, Plus, RefreshCw, Search, User } from 'lucide-react';
 import { ClayBadge, ClayButton } from '../ui';
 
 export function TopBar({
@@ -6,6 +6,9 @@ export function TopBar({
   onRefresh,
   onOpenMenu,
   onNewWorkspace,
+  onOpenAuth,
+  onLogout,
+  currentUser = null,
   searchQuery,
   onSearchChange,
   title = 'Dashboard Overview',
@@ -71,6 +74,34 @@ export function TopBar({
         >
           <RefreshCw className="h-3.5 w-3.5" />
         </ClayButton>
+
+        {currentUser ? (
+          <div className="flex items-center gap-2 shrink-0">
+            <ClayBadge tone="cyan" className="hidden sm:inline-flex">
+              <User className="h-3 w-3" />
+              {currentUser.fullName || currentUser.email}
+            </ClayBadge>
+            <ClayButton
+              variant="ghost"
+              size="sm"
+              onClick={onLogout}
+              aria-label="Sign out"
+              className="px-3"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+            </ClayButton>
+          </div>
+        ) : (
+          <ClayButton
+            variant="ghost"
+            size="sm"
+            onClick={onOpenAuth}
+            className="shrink-0"
+          >
+            <LogIn className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Sign In</span>
+          </ClayButton>
+        )}
 
         <ClayButton
           variant="accent"

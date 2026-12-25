@@ -9,6 +9,9 @@ export function AppShell({
   apiStatus,
   onRefresh,
   onNewWorkspace,
+  onOpenAuth,
+  onLogout,
+  currentUser,
   searchQuery,
   onSearchChange,
   title,
@@ -32,6 +35,9 @@ export function AppShell({
           onRefresh={onRefresh}
           onOpenMenu={() => setMobileOpen(true)}
           onNewWorkspace={onNewWorkspace}
+          onOpenAuth={onOpenAuth}
+          onLogout={onLogout}
+          currentUser={currentUser}
           searchQuery={searchQuery}
           onSearchChange={onSearchChange}
           title={title}
