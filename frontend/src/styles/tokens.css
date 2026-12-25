@@ -1,0 +1,68 @@
+/* Dark Claymorphism Design Tokens */
+:root {
+  /* Core Surfaces */
+  --clay-bg-canvas: #131620;
+  --clay-bg-base: #181c28;
+  --clay-surface: #1f2433;
+  --clay-surface-elevated: #262c3e;
+  --clay-surface-inset: #151824;
+
+  /* Borders */
+  --clay-border: rgba(255, 255, 255, 0.065);
+  --clay-border-strong: rgba(255, 255, 255, 0.12);
+
+  /* Typography */
+  --clay-text-primary: #eef1f8;
+  --clay-text-secondary: #a6b0c7;
+  --clay-text-muted: #6f7a94;
+
+  /* Accents */
+  --clay-accent-primary: #7c6cf8;
+  --clay-accent-primary-hover: #8f81fa;
+  --clay-accent-cyan: #38bdf8;
+  --clay-accent-emerald: #34d399;
+  --clay-accent-amber: #fbbf24;
+  --clay-accent-rose: #fb7185;
+
+  /* Radii */
+  --clay-radius-sm: 12px;
+  --clay-radius-md: 18px;
+  --clay-radius-lg: 24px;
+  --clay-radius-xl: 30px;
+
+  /* Spacing Scale */
+  --clay-space-xs: 0.5rem;
+  --clay-space-sm: 0.75rem;
+  --clay-space-md: 1.25rem;
+  --clay-space-lg: 1.75rem;
+  --clay-space-xl: 2.5rem;
+
+  /* Tactile Dark Clay Shadows (Outer drop + dual inner bevels) */
+  --clay-shadow-sm:
+    6px 6px 14px rgba(7, 9, 14, 0.55),
+    -4px -4px 10px rgba(46, 54, 78, 0.22),
+    inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.07),
+    inset -2px -2px 5px rgba(0, 0, 0, 0.35);
+
+  --clay-shadow-md:
+    10px 10px 24px rgba(6, 8, 13, 0.65),
+    -6px -6px 16px rgba(48, 56, 82, 0.24),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.08),
+    inset -3px -3px 8px rgba(0, 0, 0, 0.42);
+
+  --clay-shadow-lg:
+    16px 16px 36px rgba(5, 7, 12, 0.75),
+    -8px -8px 22px rgba(52, 60, 88, 0.25),
+    inset 2.5px 2.5px 5px rgba(255, 255, 255, 0.09),
+    inset -4px -4px 10px rgba(0, 0, 0, 0.48);
+
+  --clay-shadow-inset:
+    inset 5px 5px 12px rgba(6, 8, 14, 0.72),
+    inset -4px -4px 10px rgba(48, 56, 82, 0.22),
+    0 1px 0 rgba(255, 255, 255, 0.04);
+
+  --clay-shadow-accent:
+    8px 10px 24px rgba(92, 74, 232, 0.38),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.28),
+    inset -3px -4px 8px rgba(52, 34, 158, 0.55);
+}
