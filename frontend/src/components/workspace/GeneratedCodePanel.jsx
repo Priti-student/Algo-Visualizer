@@ -1,20 +1,24 @@
 import { useState } from 'react';
-import { Check, Copy, Terminal } from 'lucide-react';
-import { ClayButton, ClayCard, ClayPanel } from '../ui';
+import { Check, CheckCircle2, Copy, Sparkles, Terminal, AlertCircle } from 'lucide-react';
+import { ClayBadge, ClayButton, ClayCard, ClayPanel } from '../ui';
 
 const LANGUAGES = [
   { id: 'python', label: 'Python' },
-  { id: 'javascript', label: 'JavaScript' },
   { id: 'cpp', label: 'C++' },
   { id: 'java', label: 'Java' },
+  { id: 'javascript', label: 'JavaScript' },
 ];
 
-export function GeneratedCodePanel({ algorithm }) {
+export function GeneratedCodePanel({ algorithm, aiResult = null, onGenerateAI, isGenerating = false }) {
   const [lang, setLang] = useState('python');
   const [copied, setCopied] = useState(false);
 
-  const code = algorithm.code?.[lang] || '// Code preview unavailable';
+  const code =
+    aiResult?.code?.[lang] ||
+    algorithm.code?.[lang] ||
+    '// Code preview unavailable';
   const lines = code.split('\n');
+  const validation = aiResult?.validation?.[lang];
 
   const handleCopy = async () => {
     try {
@@ -36,25 +40,66 @@ export function GeneratedCodePanel({ algorithm }) {
               Generated Code Panel
             </h3>
             <p className="text-[11px] text-clay-subtle">
-              Clean reference implementation for {algorithm.name}
+              {aiResult
+                ? `${aiResult.algorithmName} · ${aiResult.timeComplexity} · ${aiResult.provider}`
+                : `Reference implementation for ${algorithm.name}`}
             </p>
           </div>
         </div>
 
-        <ClayButton variant="ghost" size="sm" onClick={handleCopy}>
-          {copied ? (
-            <>
-              <Check className="h-3.5 w-3.5 text-clay-emerald" />
-              Copied
-            </>
-          ) : (
-            <>
-              <Copy className="h-3.5 w-3.5" />
-              Copy
-            </>
+        <div className="flex items-center gap-2">
+          {validation && (
+            <ClayBadge tone={validation.valid ? 'emerald' : 'rose'}>
+              {validation.valid ? (
+                <>
+                  <CheckCircle2 className="h-3 w-3" />
+                  Validated
+                </>
+              ) : (
+                <>
+                  <AlertCircle className="h-3 w-3" />
+                  Syntax Issue
+                </>
+              )}
+            </ClayBadge>
           )}
-        </ClayButton>
+          {onGenerateAI && (
+            <ClayButton
+              variant="accent"
+              size="sm"
+              onClick={onGenerateAI}
+              disabled={isGenerating}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              {isGenerating ? 'Generating...' : 'AI Generate'}
+            </ClayButton>
+          )}
+          <ClayButton variant="ghost" size="sm" onClick={handleCopy}>
+            {copied ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-clay-emerald" />
+                Copied
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5" />
+                Copy
+              </>
+            )}
+          </ClayButton>
+        </div>
       </div>
+
+      {aiResult?.explanation && (
+        <ClayPanel className="p-3.5 text-xs leading-relaxed text-clay-muted flex flex-wrap items-center justify-between gap-2">
+          <span>{aiResult.explanation}</span>
+          {aiResult.recommendedDataStructure && (
+            <ClayBadge tone="cyan">
+              Recommended: {aiResult.recommendedDataStructure}
+            </ClayBadge>
+          )}
+        </ClayPanel>
+      )}
 
       {/* Language Tabs */}
       <ClayPanel className="inline-flex flex-wrap gap-1 p-1 rounded-full self-start">
@@ -75,7 +120,7 @@ export function GeneratedCodePanel({ algorithm }) {
       </ClayPanel>
 
       {/* Code Block with Line Numbers */}
-      <ClayPanel className="flex-1 overflow-auto p-4 font-mono text-xs leading-6">
+      <ClayPanel className="flex-1 overflow-auto p-4 font-mono text-xs leading-6 max-h-[360px]">
         <pre className="m-0">
           {lines.map((line, i) => (
             <div key={i} className="flex gap-4">

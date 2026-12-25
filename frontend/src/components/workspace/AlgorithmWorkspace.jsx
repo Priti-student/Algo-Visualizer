@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ALGORITHMS } from '../../data/sampleData';
-import { algorithmApi } from '../../services/api';
+import { algorithmApi, aiApi } from '../../services/api';
 import {
   generateAlgorithmSteps,
   generateDataset,
@@ -50,6 +50,8 @@ export function AlgorithmWorkspace({
   const [playDirection, setPlayDirection] = useState(1); // 1 = forward, -1 = reverse
   const [engineSteps, setEngineSteps] = useState(null);
   const [engineNotice, setEngineNotice] = useState('');
+  const [aiResult, setAiResult] = useState(null);
+  const [isGeneratingAI, setIsGeneratingAI] = useState(false);
 
   useEffect(() => {
     if (initialProject) {
@@ -246,6 +248,25 @@ export function AlgorithmWorkspace({
     setIsPlaying(true);
   };
 
+  const handleGenerateAI = async () => {
+    setIsGeneratingAI(true);
+    try {
+      const res = await aiApi.generate({
+        prompt: promptText || algorithm.defaultPrompt,
+        pseudocode: algorithm.pseudocode,
+      });
+      setAiResult(res);
+      if (res.recommendedDataStructure) {
+        setDataStructure(res.recommendedDataStructure);
+      }
+      setEngineNotice(`AI generated & validated ${res.algorithmName} (${res.provider}).`);
+    } catch {
+      setEngineNotice('AI backend unreachable — showing built-in validated code.');
+    } finally {
+      setIsGeneratingAI(false);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <DataStructureSelector
@@ -345,7 +366,12 @@ export function AlgorithmWorkspace({
         }}
       />
 
-      <GeneratedCodePanel algorithm={algorithm} />
+      <GeneratedCodePanel
+        algorithm={algorithm}
+        aiResult={aiResult}
+        onGenerateAI={handleGenerateAI}
+        isGenerating={isGeneratingAI}
+      />
     </div>
   );
 }

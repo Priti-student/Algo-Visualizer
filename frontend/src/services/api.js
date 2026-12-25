@@ -43,4 +43,18 @@ export const algorithmApi = {
     }),
 };
 
+export const aiApi = {
+  status: () => apiFetch('/ai/status'),
+  generate: ({ prompt, pseudocode = '' }) =>
+    apiFetch('/ai/generate', {
+      method: 'POST',
+      body: JSON.stringify({ prompt, pseudocode }),
+    }),
+  validateCode: (language, code) =>
+    apiFetch('/ai/validate-code', {
+      method: 'POST',
+      body: JSON.stringify({ language, code }),
+    }),
+};
+
 export { API_BASE_URL };
