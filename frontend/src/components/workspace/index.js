@@ -5,3 +5,5 @@ export { InputConfigPanel } from './InputConfigPanel';
 export { ExecutionControls } from './ExecutionControls';
 export { VisualizationCanvas } from './VisualizationCanvas';
 export { GeneratedCodePanel } from './GeneratedCodePanel';
+export { VariableInspector } from './VariableInspector';
+export { ExecutionTimeline } from './ExecutionTimeline';

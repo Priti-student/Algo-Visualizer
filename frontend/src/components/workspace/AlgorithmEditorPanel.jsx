@@ -37,6 +37,7 @@ export function AlgorithmEditorPanel({
   onApply,
   onAstChange,
   onExecuteCode,
+  activeLine = null,
 }) {
   const [mode, setMode] = useState('pseudocode'); // 'pseudocode' | 'prompt' | 'ast'
   const [code, setCode] = useState(algorithm.pseudocode);
@@ -324,18 +325,21 @@ export function AlgorithmEditorPanel({
               {lines.map((_, idx) => {
                 const lineNum = idx + 1;
                 const sev = errorLines.get(lineNum);
+                const isExec = activeLine === lineNum;
                 return (
                   <div
                     key={lineNum}
                     className={`leading-6 ${
-                      sev === 'error'
-                        ? 'text-clay-rose font-bold'
-                        : sev === 'warning'
-                          ? 'text-clay-amber'
-                          : ''
+                      isExec
+                        ? 'text-clay-cyan font-bold'
+                        : sev === 'error'
+                          ? 'text-clay-rose font-bold'
+                          : sev === 'warning'
+                            ? 'text-clay-amber'
+                            : ''
                     }`}
                   >
-                    {lineNum}
+                    {isExec ? `▸${lineNum}` : lineNum}
                   </div>
                 );
               })}
@@ -349,17 +353,21 @@ export function AlgorithmEditorPanel({
                 className="pointer-events-none m-0 h-full w-full overflow-hidden whitespace-pre p-3 font-mono text-xs leading-6"
               >
                 {lines.map((line, idx) => {
-                  const sev = errorLines.get(idx + 1);
+                  const lineNum = idx + 1;
+                  const sev = errorLines.get(lineNum);
+                  const isExec = activeLine === lineNum;
                   const tokens = highlightLine(line);
                   return (
                     <div
                       key={idx}
                       className={`min-h-[24px] ${
-                        sev === 'error'
-                          ? 'bg-clay-rose/10 rounded'
-                          : sev === 'warning'
-                            ? 'bg-clay-amber/5 rounded'
-                            : ''
+                        isExec
+                          ? 'bg-clay-accent/25 border-l-2 border-clay-cyan pl-1.5 -ml-1.5 rounded-r'
+                          : sev === 'error'
+                            ? 'bg-clay-rose/10 rounded'
+                            : sev === 'warning'
+                              ? 'bg-clay-amber/5 rounded'
+                              : ''
                       }`}
                     >
                       {tokens.length === 0 ? (

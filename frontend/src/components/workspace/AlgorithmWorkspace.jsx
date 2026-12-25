@@ -9,8 +9,10 @@ import {
 import { AlgorithmEditorPanel } from './AlgorithmEditorPanel';
 import { DataStructureSelector } from './DataStructureSelector';
 import { ExecutionControls } from './ExecutionControls';
+import { ExecutionTimeline } from './ExecutionTimeline';
 import { GeneratedCodePanel } from './GeneratedCodePanel';
 import { InputConfigPanel } from './InputConfigPanel';
+import { VariableInspector } from './VariableInspector';
 import { VisualizationCanvas } from './VisualizationCanvas';
 
 export function AlgorithmWorkspace({
@@ -45,10 +47,10 @@ export function AlgorithmWorkspace({
   const [promptText, setPromptText] = useState(algorithm.defaultPrompt);
   const [stepIndex, setStepIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [playDirection, setPlayDirection] = useState(1); // 1 = forward, -1 = reverse
   const [engineSteps, setEngineSteps] = useState(null);
   const [engineNotice, setEngineNotice] = useState('');
 
-  // Sync when a new project or algorithm shortcut is opened from dashboard
   useEffect(() => {
     if (initialProject) {
       setAlgorithmId(initialProject.algorithmId);
@@ -61,6 +63,7 @@ export function AlgorithmWorkspace({
       }
       setStepIndex(0);
       setIsPlaying(false);
+      setPlayDirection(1);
     }
   }, [initialProject]);
 
@@ -68,6 +71,7 @@ export function AlgorithmWorkspace({
     setPromptText(algorithm.defaultPrompt);
     setStepIndex(0);
     setIsPlaying(false);
+    setPlayDirection(1);
     setEngineSteps(null);
     setEngineNotice('');
   }, [algorithm]);
@@ -78,18 +82,71 @@ export function AlgorithmWorkspace({
         algorithm.id,
         dataset,
         algorithm.id === 'binary-search' ? Number(targetValue) : null
-      ),
+      ).map((s) => ({
+        ...s,
+        event: s.swapping?.length
+          ? 'SWAP'
+          : s.found !== null
+            ? 'DONE'
+            : s.comparing?.length
+              ? 'COMPARE'
+              : s.pivot !== null
+                ? 'TRAVERSE'
+                : 'ASSIGN',
+        line: s.swapping?.length ? 7 : s.comparing?.length ? 6 : 3,
+        variables: {
+          n: s.array.length,
+          comparisons: s.comparisons,
+          swaps: s.swaps,
+          ...(s.pivot !== null ? { pivot: s.pivot } : {}),
+        },
+        callStack: [algorithm.id.replace('-', '_')],
+      })),
     [algorithm.id, dataset, targetValue]
   );
 
   const steps = engineSteps || localSteps;
 
+  const currentStep = steps[Math.min(stepIndex, steps.length - 1)] || {
+    array: dataset,
+    comparisons: 0,
+    swaps: 0,
+    message: '',
+    variables: {},
+    callStack: [],
+    line: null,
+    event: 'START',
+  };
+
+  // Forward / Reverse playback loop
+  useEffect(() => {
+    if (!isPlaying) return undefined;
+    if (playDirection === 1 && stepIndex >= steps.length - 1) {
+      setIsPlaying(false);
+      return undefined;
+    }
+    if (playDirection === -1 && stepIndex <= 0) {
+      setIsPlaying(false);
+      return undefined;
+    }
+    const delayMs = Math.max(45, 720 - speed * 65);
+    const timer = setTimeout(() => {
+      setStepIndex((prev) =>
+        Math.max(0, Math.min(steps.length - 1, prev + playDirection))
+      );
+    }, delayMs);
+    return () => clearTimeout(timer);
+  }, [isPlaying, playDirection, stepIndex, steps.length, speed]);
+
   const handleExecuteOnEngine = async (code, ast) => {
     setIsPlaying(false);
+    setPlayDirection(1);
     setEngineNotice('Executing on Python AST engine...');
     try {
       const preparedArray =
-        algorithm.id === 'binary-search' ? [...dataset].sort((a, b) => a - b) : dataset;
+        algorithm.id === 'binary-search'
+          ? [...dataset].sort((a, b) => a - b)
+          : dataset;
       const res = await algorithmApi.execute({
         code,
         ast,
@@ -105,16 +162,25 @@ export function AlgorithmWorkspace({
           array: ev.array?.length ? ev.array : preparedArray,
           comparing: ev.comparing || [],
           swapping: ev.swapping || [],
-          sorted: ev.event === 'DONE' ? (ev.array || preparedArray).map((_, i) => i) : [],
+          sorted:
+            ev.event === 'DONE'
+              ? (ev.array || preparedArray).map((_, i) => i)
+              : [],
           pivot: ev.pivot ?? null,
           found: ev.found ?? null,
           comparisons: ev.comparisons || 0,
           swaps: ev.swaps || 0,
+          event: ev.event,
+          line: ev.line,
+          variables: ev.variables || {},
+          callStack: ev.callStack || [],
           message: `[${ev.event}] L${ev.line}: ${ev.message}`,
         }));
         setEngineSteps(mapped);
         setStepIndex(0);
-        setEngineNotice(`Loaded ${mapped.length} deterministic events from Python engine.`);
+        setEngineNotice(
+          `Synced ${mapped.length} deterministic events from Python engine.`
+        );
         setIsPlaying(true);
       } else {
         setEngineSteps(null);
@@ -122,36 +188,17 @@ export function AlgorithmWorkspace({
       }
     } catch {
       setEngineSteps(null);
-      setEngineNotice('Backend engine offline — using local preview trace.');
+      setEngineNotice('Backend engine offline — synchronized to local trace.');
     }
   };
-
-  const currentStep = steps[Math.min(stepIndex, steps.length - 1)] || {
-    array: dataset,
-    comparisons: 0,
-    swaps: 0,
-    message: '',
-  };
-
-  // Playback loop
-  useEffect(() => {
-    if (!isPlaying) return undefined;
-    if (stepIndex >= steps.length - 1) {
-      setIsPlaying(false);
-      return undefined;
-    }
-    const delayMs = Math.max(45, 720 - speed * 65);
-    const timer = setTimeout(() => {
-      setStepIndex((prev) => Math.min(prev + 1, steps.length - 1));
-    }, delayMs);
-    return () => clearTimeout(timer);
-  }, [isPlaying, stepIndex, steps.length, speed]);
 
   const applyNewDataset = (next) => {
     setDataset(next);
     setCustomInput(next.join(', '));
+    setEngineSteps(null);
     setStepIndex(0);
     setIsPlaying(false);
+    setPlayDirection(1);
     setInputError('');
   };
 
@@ -180,23 +227,32 @@ export function AlgorithmWorkspace({
   };
 
   const handleTogglePlay = () => {
-    if (stepIndex >= steps.length - 1) {
-      setStepIndex(0);
-      setIsPlaying(true);
-    } else {
-      setIsPlaying((prev) => !prev);
+    if (isPlaying && playDirection === 1) {
+      setIsPlaying(false);
+      return;
     }
+    setPlayDirection(1);
+    if (stepIndex >= steps.length - 1) setStepIndex(0);
+    setIsPlaying(true);
+  };
+
+  const handleToggleReverse = () => {
+    if (isPlaying && playDirection === -1) {
+      setIsPlaying(false);
+      return;
+    }
+    setPlayDirection(-1);
+    if (stepIndex <= 0) return;
+    setIsPlaying(true);
   };
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Data Structure Selection Panel */}
       <DataStructureSelector
         selectedId={dataStructure}
         onSelect={setDataStructure}
       />
 
-      {/* Editor + Input Config Split */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <div className="xl:col-span-6">
           <AlgorithmEditorPanel
@@ -205,10 +261,12 @@ export function AlgorithmWorkspace({
             promptText={promptText}
             onPromptChange={setPromptText}
             onExecuteCode={handleExecuteOnEngine}
+            activeLine={currentStep.line}
             onApply={() => {
               setEngineSteps(null);
               setStepIndex(0);
               setIsPlaying(false);
+              setPlayDirection(1);
             }}
           />
         </div>
@@ -232,10 +290,11 @@ export function AlgorithmWorkspace({
         </div>
       </div>
 
-      {/* Execution Controls */}
       <ExecutionControls
         isPlaying={isPlaying}
+        playDirection={playDirection}
         onTogglePlay={handleTogglePlay}
+        onToggleReverse={handleToggleReverse}
         onStepBack={() => {
           setIsPlaying(false);
           setStepIndex((prev) => Math.max(0, prev - 1));
@@ -246,6 +305,7 @@ export function AlgorithmWorkspace({
         }}
         onReset={() => {
           setIsPlaying(false);
+          setPlayDirection(1);
           setStepIndex(0);
         }}
         stepIndex={stepIndex}
@@ -259,19 +319,33 @@ export function AlgorithmWorkspace({
         statusMessage={engineNotice || currentStep.message}
       />
 
-      {/* Visualization Workspace + Generated Code Panel */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        <div className="xl:col-span-7">
+        <div className="xl:col-span-8">
           <VisualizationCanvas
             algorithm={algorithm}
             dataStructure={dataStructure}
             currentStep={currentStep}
           />
         </div>
-        <div className="xl:col-span-5">
-          <GeneratedCodePanel algorithm={algorithm} />
+        <div className="xl:col-span-4">
+          <VariableInspector
+            variables={currentStep.variables}
+            callStack={currentStep.callStack}
+            activeLine={currentStep.line}
+          />
         </div>
       </div>
+
+      <ExecutionTimeline
+        steps={steps}
+        currentIndex={stepIndex}
+        onSelectStep={(idx) => {
+          setIsPlaying(false);
+          setStepIndex(idx);
+        }}
+      />
+
+      <GeneratedCodePanel algorithm={algorithm} />
     </div>
   );
 }

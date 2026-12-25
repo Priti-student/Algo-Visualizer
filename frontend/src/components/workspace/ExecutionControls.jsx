@@ -3,13 +3,16 @@ import {
   ChevronRight,
   Pause,
   Play,
+  Rewind,
   RotateCcw,
 } from 'lucide-react';
 import { ClayBadge, ClayButton, ClayCard, ClayPanel } from '../ui';
 
 export function ExecutionControls({
   isPlaying,
+  playDirection = 1,
   onTogglePlay,
+  onToggleReverse,
   onStepBack,
   onStepForward,
   onReset,
@@ -28,6 +31,17 @@ export function ExecutionControls({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2.5">
           <ClayButton
+            variant={isPlaying && playDirection === -1 ? 'accent' : 'ghost'}
+            size="sm"
+            onClick={onToggleReverse}
+            disabled={stepIndex <= 0 && !(isPlaying && playDirection === -1)}
+            aria-label="Reverse playback"
+          >
+            <Rewind className="h-3.5 w-3.5" />
+            Reverse
+          </ClayButton>
+
+          <ClayButton
             variant="ghost"
             size="sm"
             onClick={onStepBack}
@@ -35,16 +49,16 @@ export function ExecutionControls({
             aria-label="Step backward"
           >
             <ChevronLeft className="h-4 w-4" />
-            Back
+            Prev
           </ClayButton>
 
           <ClayButton
             variant="accent"
             size="md"
             onClick={onTogglePlay}
-            className="min-w-[120px]"
+            className="min-w-[116px]"
           >
-            {isPlaying ? (
+            {isPlaying && playDirection === 1 ? (
               <>
                 <Pause className="h-4 w-4" />
                 Pause
@@ -64,7 +78,7 @@ export function ExecutionControls({
             disabled={stepIndex >= maxIndex}
             aria-label="Step forward"
           >
-            Step
+            Next
             <ChevronRight className="h-4 w-4" />
           </ClayButton>
 
@@ -72,10 +86,10 @@ export function ExecutionControls({
             variant="ghost"
             size="sm"
             onClick={onReset}
-            aria-label="Reset trace"
+            aria-label="Restart trace"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Reset
+            Restart
           </ClayButton>
         </div>
 
@@ -88,7 +102,6 @@ export function ExecutionControls({
         </div>
       </div>
 
-      {/* Scrubber Bar */}
       <ClayPanel className="flex items-center gap-3 px-4 py-2.5 rounded-full">
         <input
           type="range"
