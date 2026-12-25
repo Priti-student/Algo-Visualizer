@@ -19,7 +19,7 @@ const NAV_ITEMS = [
   { id: 'searching', label: 'Searching Lab', icon: Search, tag: '1 live' },
   { id: 'projects', label: 'Recent Projects', icon: FolderKanban },
   { id: 'graphs', label: 'Graphs & Trees', icon: Network, tag: 'Soon' },
-  { id: 'structures', label: 'Data Structures', icon: GitBranch, tag: '6' },
+  { id: 'structures', label: 'Data Structures', icon: GitBranch, tag: '9' },
 ];
 
 function SidebarContent({ activeSection, onSelectSection, apiStatus, onClose }) {

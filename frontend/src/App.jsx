@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { DashboardOverview } from './components/dashboard';
 import { AppShell } from './components/layout';
+import { DataStructureLab } from './components/structures';
 import { ClayBadge, ClayButton, ClayCard } from './components/ui';
 import { AlgorithmWorkspace } from './components/workspace';
 import { useHealth } from './hooks/useHealth';
@@ -70,8 +71,7 @@ export default function App() {
   const showWorkspace =
     activeSection === 'workspace' ||
     activeSection === 'sorting' ||
-    activeSection === 'searching' ||
-    activeSection === 'structures';
+    activeSection === 'searching';
 
   return (
     <AppShell
@@ -91,6 +91,8 @@ export default function App() {
           initialAlgorithmId={selectedAlgorithmId}
           initialProject={activeProject}
         />
+      ) : activeSection === 'structures' ? (
+        <DataStructureLab />
       ) : activeSection === 'graphs' ? (
         <ClayCard elevated className="flex flex-col items-start gap-4 p-8">
           <ClayBadge tone="cyan" dot>

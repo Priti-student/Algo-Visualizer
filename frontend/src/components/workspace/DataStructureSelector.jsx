@@ -2,12 +2,15 @@ import { motion } from 'framer-motion';
 import {
   Boxes,
   GitFork,
+  Hash,
   Layers,
   ListOrdered,
   Network,
   SquareStack,
+  Triangle,
+  Waypoints,
 } from 'lucide-react';
-import { DATA_STRUCTURES } from '../../data/sampleData';
+import { DATA_STRUCTURE_LIBRARY } from '../../utils/dataStructureLibrary';
 import { ClayBadge, ClayCard } from '../ui';
 
 const DS_ICONS = {
@@ -15,8 +18,11 @@ const DS_ICONS = {
   'linked-list': ListOrdered,
   stack: SquareStack,
   queue: Layers,
-  tree: GitFork,
+  'hash-map': Hash,
+  'binary-tree': GitFork,
+  heap: Triangle,
   graph: Network,
+  trie: Waypoints,
 };
 
 export function DataStructureSelector({ selectedId, onSelect }) {
@@ -25,17 +31,17 @@ export function DataStructureSelector({ selectedId, onSelect }) {
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-sm font-bold text-clay-text">
-            Data Structure Selection
+            Data Structure Library
           </h3>
           <p className="text-xs text-clay-subtle">
-            Choose the underlying structure for visualization
+            9 reusable structures ready for execution engine integration
           </p>
         </div>
         <ClayBadge tone="accent">{selectedId}</ClayBadge>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        {DATA_STRUCTURES.map((ds) => {
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-9">
+        {DATA_STRUCTURE_LIBRARY.map((ds) => {
           const Icon = DS_ICONS[ds.id] || Boxes;
           const isSelected = selectedId === ds.id;
           return (
@@ -45,42 +51,31 @@ export function DataStructureSelector({ selectedId, onSelect }) {
               onClick={() => onSelect(ds.id)}
               whileHover={{ y: -2 }}
               whileTap={{ scale: 0.97 }}
-              className={`flex flex-col items-start gap-2 rounded-clay-md p-3.5 text-left transition-all border ${
+              className={`flex flex-col items-start gap-2 rounded-clay-md p-3 text-left transition-all border ${
                 isSelected
                   ? 'clay-button-accent border-white/20 shadow-clay-accent'
                   : 'clay-inset border-white/5 hover:border-clay-border-strong'
               }`}
             >
-              <div className="flex w-full items-center justify-between">
-                <Icon
-                  className={`h-4 w-4 ${
-                    isSelected ? 'text-white' : 'text-clay-cyan'
-                  }`}
-                />
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-[9px] font-mono font-semibold ${
-                    isSelected
-                      ? 'bg-white/20 text-white'
-                      : 'bg-clay-surface text-clay-subtle'
-                  }`}
-                >
-                  {ds.badge}
-                </span>
-              </div>
+              <Icon
+                className={`h-4 w-4 ${
+                  isSelected ? 'text-white' : 'text-clay-cyan'
+                }`}
+              />
               <div>
                 <p
-                  className={`text-xs font-bold ${
+                  className={`text-xs font-bold leading-tight ${
                     isSelected ? 'text-white' : 'text-clay-text'
                   }`}
                 >
                   {ds.name}
                 </p>
                 <p
-                  className={`mt-0.5 text-[10px] leading-snug ${
+                  className={`mt-0.5 text-[10px] leading-tight ${
                     isSelected ? 'text-white/80' : 'text-clay-subtle'
                   }`}
                 >
-                  {ds.shortDesc}
+                  {ds.badge}
                 </p>
               </div>
             </motion.button>
