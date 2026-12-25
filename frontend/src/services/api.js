@@ -57,4 +57,17 @@ export const aiApi = {
     }),
 };
 
+export const testingApi = {
+  analyze: (code) =>
+    apiFetch('/testing/analyze', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    }),
+  runSuite: ({ code, algorithmType = 'sort', maxSteps = 500 }) =>
+    apiFetch('/testing/run-suite', {
+      method: 'POST',
+      body: JSON.stringify({ code, algorithmType, maxSteps }),
+    }),
+};
+
 export { API_BASE_URL };

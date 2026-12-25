@@ -7,3 +7,4 @@ export { VisualizationCanvas } from './VisualizationCanvas';
 export { GeneratedCodePanel } from './GeneratedCodePanel';
 export { VariableInspector } from './VariableInspector';
 export { ExecutionTimeline } from './ExecutionTimeline';
+export { TestingDebugPanel } from './TestingDebugPanel';

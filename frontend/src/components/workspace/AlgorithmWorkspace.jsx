@@ -12,6 +12,7 @@ import { ExecutionControls } from './ExecutionControls';
 import { ExecutionTimeline } from './ExecutionTimeline';
 import { GeneratedCodePanel } from './GeneratedCodePanel';
 import { InputConfigPanel } from './InputConfigPanel';
+import { TestingDebugPanel } from './TestingDebugPanel';
 import { VariableInspector } from './VariableInspector';
 import { VisualizationCanvas } from './VisualizationCanvas';
 
@@ -365,6 +366,8 @@ export function AlgorithmWorkspace({
           setStepIndex(idx);
         }}
       />
+
+      <TestingDebugPanel algorithm={algorithm} />
 
       <GeneratedCodePanel
         algorithm={algorithm}
