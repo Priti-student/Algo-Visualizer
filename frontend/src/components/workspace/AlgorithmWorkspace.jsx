@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ALGORITHMS } from '../../data/sampleData';
+import { algorithmApi } from '../../services/api';
 import {
   generateAlgorithmSteps,
   generateDataset,
@@ -44,6 +45,8 @@ export function AlgorithmWorkspace({
   const [promptText, setPromptText] = useState(algorithm.defaultPrompt);
   const [stepIndex, setStepIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [engineSteps, setEngineSteps] = useState(null);
+  const [engineNotice, setEngineNotice] = useState('');
 
   // Sync when a new project or algorithm shortcut is opened from dashboard
   useEffect(() => {
@@ -65,9 +68,11 @@ export function AlgorithmWorkspace({
     setPromptText(algorithm.defaultPrompt);
     setStepIndex(0);
     setIsPlaying(false);
+    setEngineSteps(null);
+    setEngineNotice('');
   }, [algorithm]);
 
-  const steps = useMemo(
+  const localSteps = useMemo(
     () =>
       generateAlgorithmSteps(
         algorithm.id,
@@ -76,6 +81,50 @@ export function AlgorithmWorkspace({
       ),
     [algorithm.id, dataset, targetValue]
   );
+
+  const steps = engineSteps || localSteps;
+
+  const handleExecuteOnEngine = async (code, ast) => {
+    setIsPlaying(false);
+    setEngineNotice('Executing on Python AST engine...');
+    try {
+      const preparedArray =
+        algorithm.id === 'binary-search' ? [...dataset].sort((a, b) => a - b) : dataset;
+      const res = await algorithmApi.execute({
+        code,
+        ast,
+        inputs: {
+          A: preparedArray,
+          arr: preparedArray,
+          target: Number(targetValue),
+        },
+        maxSteps: 600,
+      });
+      if (res.status === 'completed' && res.events?.length) {
+        const mapped = res.events.map((ev) => ({
+          array: ev.array?.length ? ev.array : preparedArray,
+          comparing: ev.comparing || [],
+          swapping: ev.swapping || [],
+          sorted: ev.event === 'DONE' ? (ev.array || preparedArray).map((_, i) => i) : [],
+          pivot: ev.pivot ?? null,
+          found: ev.found ?? null,
+          comparisons: ev.comparisons || 0,
+          swaps: ev.swaps || 0,
+          message: `[${ev.event}] L${ev.line}: ${ev.message}`,
+        }));
+        setEngineSteps(mapped);
+        setStepIndex(0);
+        setEngineNotice(`Loaded ${mapped.length} deterministic events from Python engine.`);
+        setIsPlaying(true);
+      } else {
+        setEngineSteps(null);
+        setEngineNotice(res.error?.message || 'Engine returned an error.');
+      }
+    } catch {
+      setEngineSteps(null);
+      setEngineNotice('Backend engine offline — using local preview trace.');
+    }
+  };
 
   const currentStep = steps[Math.min(stepIndex, steps.length - 1)] || {
     array: dataset,
@@ -155,7 +204,9 @@ export function AlgorithmWorkspace({
             onSelectAlgorithm={setAlgorithmId}
             promptText={promptText}
             onPromptChange={setPromptText}
+            onExecuteCode={handleExecuteOnEngine}
             onApply={() => {
+              setEngineSteps(null);
               setStepIndex(0);
               setIsPlaying(false);
             }}
@@ -205,7 +256,7 @@ export function AlgorithmWorkspace({
         }}
         comparisons={currentStep.comparisons}
         swaps={currentStep.swaps}
-        statusMessage={currentStep.message}
+        statusMessage={engineNotice || currentStep.message}
       />
 
       {/* Visualization Workspace + Generated Code Panel */}

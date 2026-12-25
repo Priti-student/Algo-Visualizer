@@ -36,6 +36,7 @@ export function AlgorithmEditorPanel({
   onPromptChange,
   onApply,
   onAstChange,
+  onExecuteCode,
 }) {
   const [mode, setMode] = useState('pseudocode'); // 'pseudocode' | 'prompt' | 'ast'
   const [code, setCode] = useState(algorithm.pseudocode);
@@ -496,14 +497,26 @@ export function AlgorithmEditorPanel({
             </ClayBadge>
           )}
         </div>
-        <ClayButton
-          variant="accent"
-          size="sm"
-          onClick={handleValidateAndParse}
-          disabled={isSyncing}
-        >
-          {isSyncing ? 'Parsing...' : 'Validate & Parse'}
-        </ClayButton>
+        <div className="flex items-center gap-2">
+          {onExecuteCode && (
+            <ClayButton
+              variant="ghost"
+              size="sm"
+              onClick={() => onExecuteCode(code, activeResult.ast)}
+              disabled={isSyncing || errorCount > 0}
+            >
+              Run Engine
+            </ClayButton>
+          )}
+          <ClayButton
+            variant="accent"
+            size="sm"
+            onClick={handleValidateAndParse}
+            disabled={isSyncing}
+          >
+            {isSyncing ? 'Parsing...' : 'Validate & Parse'}
+          </ClayButton>
+        </div>
       </div>
     </ClayCard>
   );

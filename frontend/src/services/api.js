@@ -36,6 +36,11 @@ export const algorithmApi = {
       method: 'POST',
       body: JSON.stringify({ code }),
     }),
+  execute: ({ code, ast, inputs, entryFunction, maxSteps = 500 }) =>
+    apiFetch('/algorithms/execute', {
+      method: 'POST',
+      body: JSON.stringify({ code, ast, inputs, entryFunction, maxSteps }),
+    }),
 };
 
 export { API_BASE_URL };
